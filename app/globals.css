@@ -29,7 +29,7 @@ body {
 button, input { font: inherit; }
 button, label, input { touch-action: manipulation; }
 button { cursor: pointer; }
-button:focus-visible, input:focus-visible, a:focus-visible {
+button:focus-visible, input:focus-visible, a:focus-visible, summary:focus-visible, h1:focus-visible, h2:focus-visible, h3:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 3px;
 }
@@ -75,6 +75,12 @@ h3 { font-size: 1.05rem; margin-bottom: .45rem; }
 .button { background: var(--clay); border: 2px solid var(--clay); border-radius: .3rem; color: #fff; font-weight: 750; padding: .72rem 1rem; }
 .button:hover { background: var(--clay-deep); border-color: var(--clay-deep); }
 .button:disabled { cursor: not-allowed; opacity: .55; }
+.gi-pulse { animation: gi-pulse 2.4s ease-in-out infinite; }
+.button:disabled.gi-pulse { animation: none; }
+@keyframes gi-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(160 79 57 / 0%); }
+  50% { box-shadow: 0 0 0 .45rem rgb(160 79 57 / 18%); }
+}
 .button-secondary { background: transparent; color: var(--ink); }
 .button-secondary:hover { background: var(--paper-deep); color: var(--ink); }
 
@@ -126,6 +132,9 @@ legend { font-weight: 800; max-width: 100%; padding: 0 .35rem; }
 .clue-card { border-left: 4px solid var(--celadon); margin: 1rem 0; padding: .85rem 1rem; }
 .clue-card p { margin-bottom: .45rem; }
 .clue-card a { font-size: .85rem; }
+.photo-revisit { border-top: 1px dashed var(--line); margin: 1.2rem 0; padding-top: .8rem; }
+.photo-revisit summary { color: var(--celadon); cursor: pointer; font-weight: 800; min-height: 44px; padding: .55rem .1rem; }
+.photo-revisit .artifact-figure { margin-top: .6rem; }
 .history { border-top: 1px dashed var(--line); margin-top: 2rem; padding-top: 1rem; }
 .disclosure-button { background: transparent; border: 0; color: var(--celadon); cursor: pointer; font-weight: 800; min-height: 44px; padding: .55rem .1rem; text-align: left; width: 100%; }
 .disclosure-button::after { color: var(--clay); content: "⌄"; display: inline-block; margin-left: .35rem; }
@@ -146,9 +155,11 @@ legend { font-weight: 800; max-width: 100%; padding: 0 .35rem; }
 .summary-grid article h3 { color: var(--clay-deep); }
 .summary-grid article p { font-size: .91rem; margin-bottom: 0; }
 .final-reading { background: #f2f7f3; border-left: 3px solid var(--celadon); margin: 1rem 0; padding: .85rem; }
+.transfer-prompt { background: #fff8e8; border-left: 3px solid var(--clay); padding: .85rem; }
 .compare-panel fieldset { background: color-mix(in srgb, var(--white) 68%, transparent); }
 .compare-panel fieldset label { margin: .4rem 0; }
 .selection-guide { color: var(--clay-deep); font-size: .92rem; font-weight: 700; margin-bottom: .6rem; }
+.previous-thought { background: #f2f7f3; border-left: 3px solid var(--celadon); margin: .8rem 0 1rem; padding: .75rem .85rem; }
 
 .record-table { display: grid; gap: 1rem; margin: 1.5rem 0; }
 .record-table article { background: var(--white); border-top: 4px solid var(--clay); }
@@ -162,7 +173,7 @@ legend { font-weight: 800; max-width: 100%; padding: 0 .35rem; }
 .app-dialog { background: var(--white); box-shadow: 10px 10px 0 #352d25; max-height: min(85dvh, 720px); max-width: 680px; overflow: auto; padding: 1.25rem; width: 100%; }
 .dialog-heading { align-items: flex-start; display: flex; gap: 1rem; justify-content: space-between; }
 .dialog-heading h2 { font-size: 1.5rem; }
-.icon-button { background: transparent; border: 0; color: var(--ink); font-size: 1.75rem; line-height: 1; padding: .1rem .35rem; }
+.icon-button { align-items: center; background: transparent; border: 0; color: var(--ink); display: inline-flex; font-size: 1.75rem; justify-content: center; line-height: 1; min-height: 44px; min-width: 44px; padding: .1rem .35rem; }
 .dialog-content { margin-bottom: 1.25rem; }
 .source-list { display: grid; gap: 1rem; padding-left: 1.25rem; }
 .update-list { display: grid; gap: .85rem; padding-left: 1.25rem; }
@@ -190,6 +201,7 @@ legend { font-weight: 800; max-width: 100%; padding: 0 .35rem; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+  .gi-pulse { animation: none; box-shadow: 0 0 0 .2rem rgb(160 79 57 / 18%); }
 }
 
 @media (forced-colors: active) {

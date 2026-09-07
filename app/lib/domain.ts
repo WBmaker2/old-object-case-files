@@ -51,7 +51,7 @@ export function createVersion(
   if (observationIds.some((id) => !allowed.has(id))) throw new ContentValidationError("사진에서 고른 특징이 아닙니다.");
   const statement = buildStudentStatement(caseFile, hypothesisId, action);
   if ((action === "defer") !== (hypothesisId === "defer")) {
-    throw new ContentValidationError("판단 보류 행동과 판단 보류 가설은 함께 선택해야 합니다.");
+    throw new ContentValidationError("아직 정하기 어렵다면 행동에서 ‘아직 결정하지 않기’를 골라 주세요.");
   }
   return Object.freeze({
     caseId: caseFile.id,
@@ -66,11 +66,11 @@ export function createVersion(
 
 function assertRevisionAction(action: RevisionAction, previousId: string, nextId: string) {
   if ((action === "defer") !== (nextId === "defer")) {
-    throw new ContentValidationError("판단 보류 행동과 판단 보류 가설은 함께 선택해야 합니다.");
+    throw new ContentValidationError("아직 정하기 어렵다면 행동에서 ‘아직 결정하지 않기’를 골라 주세요.");
   }
-  if (action === "keep" && previousId !== nextId) throw new ContentValidationError("유지는 이전 가설과 같은 가설을 선택해야 합니다.");
-  if (action === "replace" && previousId === nextId) throw new ContentValidationError("바꾸기는 이전과 다른 가설을 선택해야 합니다.");
-  if (action === "refine" && previousId !== nextId) throw new ContentValidationError("다듬기는 같은 가설의 범위를 더 조심스럽게 정하는 행동입니다.");
+  if (action === "keep" && previousId !== nextId) throw new ContentValidationError("생각을 그대로 두려면 이전 생각을 골라 주세요.");
+  if (action === "replace" && previousId === nextId) throw new ContentValidationError("생각을 바꾸려면 이전과 다른 생각을 골라 주세요.");
+  if (action === "refine" && previousId !== nextId) throw new ContentValidationError("조금 고치려면 이전 생각을 골라 주세요.");
 }
 
 export function saveRevision(

@@ -9,6 +9,7 @@ import { EvidenceLabel } from "./EvidenceLabel";
 import { CaseProgress } from "./ActivityProgress";
 import { HypothesisHistory } from "./HypothesisHistory";
 import { RevisionForm } from "./RevisionForm";
+import { ArtifactPhotoDisclosure } from "./ArtifactPhotoDisclosure";
 
 type Step = "observe" | "initial" | "catalog" | "revision" | "context" | "final" | "summary";
 
@@ -19,7 +20,7 @@ const supportText = {
   "responsible-defer": "지금은 아직 결정하지 않아도 괜찮아요. (판단 보류)",
 };
 
-export function CasePanel({ caseFile, onComplete }: { caseFile: CaseFile; onComplete: (versions: HypothesisVersion[]) => void }) {
+export function CasePanel({ caseFile, isLastCase, onComplete }: { caseFile: CaseFile; isLastCase: boolean; onComplete: (versions: HypothesisVersion[]) => void }) {
   const [step, setStep] = useState<Step>("observe");
   const [observations, setObservations] = useState<string[]>([]);
   const [initialHypothesis, setInitialHypothesis] = useState("");
@@ -29,7 +30,7 @@ export function CasePanel({ caseFile, onComplete }: { caseFile: CaseFile; onComp
   const asset = useMemo(() => findAsset(caseFile.assetId), [caseFile.assetId]);
 
   useEffect(() => {
-    if (step !== "observe") headingRef.current?.focus();
+    headingRef.current?.focus();
   }, [step]);
 
   if (!asset) return <p role="alert">검수된 사진 기록을 찾지 못했습니다. 시작 화면으로 돌아가 다시 시도해 주세요.</p>;
@@ -85,6 +86,7 @@ export function CasePanel({ caseFile, onComplete }: { caseFile: CaseFile; onComp
       <p aria-live="polite" className="status-line">{message}</p>
 
       {step === "observe" && <div className="case-step">
+        <h2 ref={headingRef} tabIndex={-1}>사진 관찰</h2>
         <p className="case-action" id="observe-action">사진을 보고, 눈으로 확인할 수 있는 특징 두 개를 고르세요.</p>
         <figure className="artifact-figure">
           <img alt={caseFile.imageAlt} src={asset.localPath.replace(/^\/+/, "")} />
@@ -99,12 +101,13 @@ export function CasePanel({ caseFile, onComplete }: { caseFile: CaseFile; onComp
             </label>)}
           </div>
         </fieldset>
-        <button className="button" disabled={observations.length !== 2} onClick={() => setStep("initial")} type="button">사진을 보고 첫 생각 고르기</button>
+        <button className="button gi-pulse" disabled={observations.length !== 2} onClick={() => setStep("initial")} type="button">사진을 보고 첫 생각 고르기</button>
       </div>}
 
       {step === "initial" && <form className="case-step" onSubmit={saveInitial}>
         <h2 ref={headingRef} tabIndex={-1}>가설 1 · 지금의 생각</h2>
         <p className="case-action">사진과 가장 잘 맞는 생각을 하나 고르세요. 가설은 단서를 보고 세운 지금의 생각이에요.</p>
+        <ArtifactPhotoDisclosure caseFile={caseFile} />
         <fieldset>
           <legend>사진과 가장 잘 맞는 생각을 고르세요</legend>
           <div className="option-list">
@@ -116,23 +119,25 @@ export function CasePanel({ caseFile, onComplete }: { caseFile: CaseFile; onComp
         </fieldset>
         <p className="gentle-note">처음 생각을 바꾸어도 틀린 것이 아니에요.</p>
         {!initialHypothesis && <p className="selection-guide">생각 하나를 고르면 기록할 수 있어요.</p>}
-        <button className="button" disabled={!initialHypothesis} type="submit">첫 생각 기록하기</button>
+        <button className="button gi-pulse" disabled={!initialHypothesis} type="submit">첫 생각 기록하기</button>
       </form>}
 
       {step === "catalog" && <div className="case-step">
         <h2 ref={headingRef} tabIndex={-1}>박물관 기록을 읽어 봐요</h2>
         <p className="case-action">박물관이 이 물건에 대해 적어 둔 내용을 읽어 보세요.</p>
         {clueCard(2)}
-        <button className="button" onClick={() => setStep("revision")} type="button">새 자료로 내 생각 고치기</button>
+        <ArtifactPhotoDisclosure caseFile={caseFile} />
+        <button className="button gi-pulse" onClick={() => setStep("revision")} type="button">새 자료로 내 생각 고치기</button>
       </div>}
 
-      {step === "revision" && <RevisionForm caseFile={caseFile} heading="가설 2 · 목록 단서 뒤의 생각" headingRef={headingRef} onSave={(action, hypothesis, evidence) => recordRevision(2, action, hypothesis, evidence)} previous={versions[0]} stage={2} studentHeading="박물관 기록을 보고 생각 고치기" />}
+      {step === "revision" && <RevisionForm caseFile={caseFile} heading="생각 2 · 박물관 기록을 읽은 뒤" headingRef={headingRef} onSave={(action, hypothesis, evidence) => recordRevision(2, action, hypothesis, evidence)} previous={versions[0]} stage={2} studentHeading="박물관 기록을 보고 생각 고치기" />}
 
       {step === "context" && <div className="case-step">
         <h2 ref={headingRef} tabIndex={-1}>다른 자료를 함께 읽어 봐요</h2>
         <p className="case-action">다른 자료와 함께 살펴보고 마지막 생각을 준비하세요.</p>
         {clueCard(3)}
-        <button className="button" onClick={() => setStep("final")} type="button">마지막 생각 고르기</button>
+        <ArtifactPhotoDisclosure caseFile={caseFile} />
+        <button className="button gi-pulse" onClick={() => setStep("final")} type="button">마지막 생각 고르기</button>
       </div>}
 
       {step === "final" && <RevisionForm caseFile={caseFile} heading="가설 3 · 지금의 가장 조심스러운 설명" headingRef={headingRef} onSave={(action, hypothesis, evidence) => recordRevision(3, action, hypothesis, evidence)} previous={versions[1]} stage={3} studentHeading="마지막 생각을 고르기" />}
@@ -147,7 +152,7 @@ export function CasePanel({ caseFile, onComplete }: { caseFile: CaseFile; onComp
           <article><h3>현재는 알 수 없음</h3><p>{caseFile.unknownText}</p></article>
         </div>
         <p className="final-reading"><strong>내 마지막 생각:</strong> {finalVersion?.statement} <br />{finalHypothesis && supportText[finalHypothesis.supportByStage[3]]} {finalVersion?.action === "refine" ? "" : finalHypothesis?.scopeLimit}</p>
-        <button className="button" onClick={() => onComplete(versions)} type="button">이 사건 기록을 닫고 다음으로</button>
+        <button className="button gi-pulse" onClick={() => onComplete(versions)} type="button">{isLastCase ? "세 사건 비교하기" : "다음 사건 열기"}</button>
       </div>}
       <HypothesisHistory caseFile={caseFile} versions={versions} />
     </section>
