@@ -633,7 +633,7 @@ type AppPhase =
 향후 구현 요청이 있을 때만 다음 별도 저장소를 생성합니다.
 
 ```text
-/Users/kimhongnyeon/Dev/codex/old-object-case-files/
+~/Dev/codex/old-object-case-files/
 ├── src/
 │   ├── app/
 │   │   ├── App.tsx
